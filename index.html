@@ -1,0 +1,422 @@
+\<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator Pro</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Inter, sans-serif
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #080b14;
+      padding: 15px;
+      overflow-x: hidden;
+    }
+
+    body:before {
+      content: "";
+      position: fixed;
+      width: 400px;
+      height: 400px;
+      background: #315dff;
+      filter: blur(170px);
+      opacity: .18;
+      top: -150px;
+      left: -150px;
+    }
+
+    body:after {
+      content: "";
+      position: fixed;
+      width: 400px;
+      height: 400px;
+      background: #873cff;
+      filter: blur(170px);
+      opacity: .15;
+      bottom: -150px;
+      right: -150px;
+    }
+
+    .calculator {
+      position: relative;
+      z-index: 1;
+      width: 370px;
+      max-width: 100%;
+      background: rgba(19, 24, 40, .95);
+      border: 1px solid #ffffff12;
+      border-radius: 30px;
+      padding: 23px;
+      box-shadow: 0 30px 90px #0009;
+      animation: show .5s ease;
+    }
+
+    @keyframes show {
+      from {
+        opacity: 0;
+        transform: translateY(20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .logo {
+      color: white;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .logo span {
+      color: #619aff;
+    }
+
+    .header-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: #253451;
+      display: grid;
+      place-items: center;
+      color: #79b2ff;
+      font-size: 20px;
+    }
+
+    .screen {
+      background: linear-gradient(145deg, #111a30, #0d1324);
+      border: 1px solid #ffffff0c;
+      border-radius: 23px;
+      padding: 20px;
+      height: 145px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .previous {
+      color: #75839e;
+      text-align: right;
+      font-size: 14px;
+      min-height: 20px;
+      overflow-wrap: anywhere;
+    }
+
+    .display {
+      color: white;
+      font-size: 40px;
+      font-weight: 700;
+      text-align: right;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .display::-webkit-scrollbar {
+      display: none
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 11px;
+    }
+
+    button {
+      height: 62px;
+      border: none;
+      border-radius: 17px;
+      background: #202a40;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .18s;
+    }
+
+    button:hover {
+      background: #344563;
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: scale(.91)
+    }
+
+    .light {
+      background: #273958;
+      color: #75b2ff;
+    }
+
+    .danger {
+      background: #382337;
+      color: #ff829b;
+    }
+
+    .equal {
+      background: linear-gradient(135deg, #438dff, #7550f5);
+      color: white;
+      box-shadow: 0 5px 18px #5c6cff44;
+    }
+
+    .equal:hover {
+      background: linear-gradient(135deg, #65a5ff, #906bff);
+    }
+
+    .zero { 
+      grid-column: span 2
+    }
+
+    .bottom {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bottom button {
+      height: 37px;
+      padding: 0 13px;
+      font-size: 13px;
+      background: #202a40;
+      color: #9bb7e9;
+      border-radius: 11px;
+    }
+
+    .history {
+      display: none;
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 17px;
+      background: #101a2d;
+      max-height: 170px;
+      overflow: auto;
+    }
+
+    .history h3 {
+      font-size: 13px;
+      color: #70aaff;
+      margin-bottom: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      color: #9daac2;
+      font-size: 12px;
+      border-bottom: 1px solid #ffffff10;
+    }
+
+    .history-item strong {
+      color: white
+    }
+
+    @media(max-width:390px) {
+      .calculator {
+        padding: 18px
+      }
+
+      button {
+        height: 56px
+      }
+
+      .display {
+        font-size: 34px
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="calculator">
+
+    <div class="header">
+    </div>
+
+    <div class="screen">
+      <div class="previous" id="previous"></div>
+      <div class="display" id="display">0</div>
+    </div>
+
+    <div class="buttons">
+
+      <button class="danger" onclick="clearAll()">AC</button>
+      <button class="danger" onclick="removeLast()">⌫</button>
+      <button class="light" onclick="add('%')">%</button>
+      <button class="light" onclick="add('/')">÷</button>
+
+      <button onclick="add('7')">7</button>
+      <button onclick="add('8')">8</button>
+      <button onclick="add('9')">9</button>
+      <button class="light" onclick="add('*')">×</button>
+
+      <button onclick="add('4')">4</button>
+      <button onclick="add('5')">5</button>
+      <button onclick="add('6')">6</button>
+      <button class="light" onclick="add('-')">−</button>
+
+      <button onclick="add('1')">1</button>
+      <button onclick="add('2')">2</button>
+      <button onclick="add('3')">3</button>
+      <button class="light" onclick="add('+')">+</button>
+
+      <button class="zero" onclick="add('0')">0</button>
+      <button onclick="add('.')">.</button>
+      <button class="equal" onclick="calculate()">=</button>
+
+    </div>
+
+    <div class="bottom">
+      <button onclick="toggleHistory()">◷ Tarix</button>
+      <button onclick="add('(')">(</button>
+      <button onclick="add(')')">)</button>
+      <button onclick="add('00')">00</button>
+    </div>
+
+    <div class="history" id="history">
+      <h3>HISOBLASH TARIXI</h3>
+      <div id="historyList"></div>
+    </div>
+
+  </div>
+
+  <script>
+    let expression = "";
+    let finished = false;
+    let history = [];
+
+    const display = document.getElementById("display");
+    const previous = document.getElementById("previous");
+
+    function update() {
+      display.textContent = expression
+        ? expression.replace(/\*/g, "×").replace(/\//g, "÷")
+        : "0";
+    }
+
+    function add(value) {
+      if (finished && /[0-9.(]/.test(value)) {
+        expression = "";
+        previous.textContent = "";
+      }
+
+      finished = false;
+
+      if (expression.length >= 45) return;
+
+      expression += value;
+      update();
+    }
+
+    function clearAll() {
+      expression = "";
+      finished = false;
+      previous.textContent = "";
+      update();
+    }
+
+    function removeLast() {
+      expression = expression.slice(0, -1);
+      finished = false;
+      update();
+    }
+
+    function calculate() {
+      if (!expression) return;
+
+      try {
+        if (!/^[0-9+\-*/().%\s]+$/.test(expression)) throw 0;
+
+        let exp = expression.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+
+        if (!/^[0-9+\-*/().\s]+$/.test(exp)) throw 0;
+
+        let result = Function('"use strict";return (' + exp + ')')();
+
+        if (!Number.isFinite(result)) throw 0;
+
+        let old = expression;
+        result = Number(result.toPrecision(12));
+
+        previous.textContent = old.replace(/\*/g, "×").replace(/\//g, "÷") + " =";
+
+        history.unshift({ old, result });
+        showHistory();
+
+        expression = String(result);
+        display.textContent = expression;
+        finished = true;
+
+      } catch (e) {
+        display.textContent = "Xatolik";
+        setTimeout(update, 1000);
+      }
+    }
+
+    function toggleHistory() {
+      let box = document.getElementById("history");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    function showHistory() {
+      let list = document.getElementById("historyList");
+      list.innerHTML = "";
+
+      history.slice(0, 10).forEach(item => {
+        let div = document.createElement("div");
+        div.className = "history-item";
+
+        let left = document.createElement("span");
+        left.textContent = item.old;
+
+        let right = document.createElement("strong");
+        right.textContent = item.result;
+
+        div.append(left, right);
+        list.appendChild(div);
+      });
+    }
+
+    document.addEventListener("keydown", e => {
+      if (/[0-9.()+\-*/%]/.test(e.key)) {
+        add(e.key);
+      } else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        calculate();
+      } else if (e.key === "Backspace") {
+        removeLast();
+      } else if (e.key === "Escape") {
+        clearAll();
+      }
+    });
+  </script>
+
+</body>
+
+</html>
